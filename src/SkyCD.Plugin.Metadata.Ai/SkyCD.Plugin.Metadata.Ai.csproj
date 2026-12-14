@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>AI Media Descriptions</AssemblyTitle>
+        <Description>Generates media descriptions using a configured SkyCD AI service.</Description>
+        <Version>0.1.0</Version>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Ai</RepositoryUrl>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
+        <PackageReference Include="Avalonia" Version="12.1.6" />
+    </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Translations/*.yaml" />
+        <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
+        <None Include="../../LICENSE;../../NOTICE;../../README.md" Pack="true" PackagePath="" />
+    </ItemGroup>
+</Project>
