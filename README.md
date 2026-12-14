@@ -1,6 +1,6 @@
 # AI Media Descriptions
 
-Install **AI Media Descriptions** from the SkyCD Marketplace. SkyCD 3.0.3 or later is required.
+Install **AI Media Descriptions** from the SkyCD Marketplace. SkyCD 3.0.0 or later is required.
 
 Configure an AI service using the ACP AI Provider or the OpenAI-Compatible AI Provider.
 In **Options → AI Media Descriptions**, select the service, choose a language, and allow the
