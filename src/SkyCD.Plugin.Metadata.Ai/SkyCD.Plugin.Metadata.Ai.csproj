@@ -7,7 +7,7 @@
         <Authors>SkyCD</Authors>
         <AssemblyTitle>AI Media Descriptions</AssemblyTitle>
         <Description>Generates media descriptions using a configured SkyCD AI service.</Description>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.Ai</RepositoryUrl>
         <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
         <PackageLicenseExpression>BSD-2-Clause</PackageLicenseExpression>

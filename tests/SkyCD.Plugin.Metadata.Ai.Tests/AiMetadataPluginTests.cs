@@ -16,7 +16,7 @@ public sealed class AiMetadataPluginTests
     [Fact]
     public void PackageDeclaresTheHostVersionThatProvidesArtificialIntelligence()
     {
-        Assert.Equal("3.0.3", Assert.Single(typeof(AiMetadataPlugin).Assembly
+        Assert.Equal("3.0.0", Assert.Single(typeof(AiMetadataPlugin).Assembly
             .GetCustomAttributes(typeof(MinHostVersionAttribute), inherit: false)
             .Cast<MinHostVersionAttribute>()).Version);
     }
