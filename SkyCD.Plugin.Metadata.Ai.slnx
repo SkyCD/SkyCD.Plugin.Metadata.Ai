@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="src/SkyCD.Plugin.Metadata.Ai/SkyCD.Plugin.Metadata.Ai.csproj" />
+    <Project Path="tests/SkyCD.Plugin.Metadata.Ai.Tests/SkyCD.Plugin.Metadata.Ai.Tests.csproj" />
+</Solution>
