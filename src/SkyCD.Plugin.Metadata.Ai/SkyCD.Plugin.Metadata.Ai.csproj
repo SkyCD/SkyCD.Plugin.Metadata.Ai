@@ -22,6 +22,6 @@
     <ItemGroup>
         <EmbeddedResource Include="Translations/*.yaml" />
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
-        <None Include="../../LICENSE;../../NOTICE;../../README.md" Pack="true" PackagePath="" />
+        <None Include="../../LICENSE;../../README.md" Pack="true" PackagePath="" />
     </ItemGroup>
 </Project>
