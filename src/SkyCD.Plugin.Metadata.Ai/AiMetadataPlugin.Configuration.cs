@@ -7,6 +7,7 @@ using SkyCD.Plugin.Metadata.Ai.Views;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Localization;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Ai;
 
@@ -17,7 +18,7 @@ public sealed partial class AiMetadataPlugin : IPluginConfigurationCapability
         "SkyCD.Plugin.Metadata.Ai.Translations.");
     private readonly ITranslationProvider? translations;
 
-    public AiMetadataPlugin(IArtifactIntelligentServicesProvider services, ITranslationProvider? translations = null,
+    public AiMetadataPlugin(IArtifactIntelligentService services, ITranslationProvider? translations = null,
         ITranslationRegistry? registry = null)
     {
         this.services = services ?? throw new ArgumentNullException(nameof(services));
@@ -36,7 +37,7 @@ public sealed partial class AiMetadataPlugin : IPluginConfigurationCapability
     {
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
-        var available = services.AvailableAIServiceProviders
+        var available = services.AvailableServices.Values
             .Select(service => new ServiceChoice(service.Id, $"{service.Name} ({Translate("window.options.location")} · {service.ProcessingLocation})"))
             .Prepend(new ServiceChoice(string.Empty, Translate("window.options.no_service")))
             .ToArray();
