@@ -82,15 +82,20 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
             }
         }
 
-        foreach (var artifact in input.Artifacts)
+        foreach (var (mediaType, payloads) in input.Artifacts)
         {
-            if (artifact.Data.Length > 0 && artifact.Data.Length <= remainingBytes &&
-                ((current.Images && artifact.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)) ||
-                 (current.Audio && artifact.ContentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))) &&
-                Supports(service, artifact.ContentType))
+            if (!((current.Images && mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)) ||
+                  (current.Audio && mediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))) ||
+                !Supports(service, mediaType))
+                continue;
+
+            foreach (var payload in payloads)
             {
-                files.Add(new AttachedFile(artifact.ContentType, artifact.Data.ToArray()));
-                remainingBytes -= artifact.Data.Length;
+                if (payload.IsEmpty || payload.Length > remainingBytes)
+                    continue;
+
+                files.Add(new AttachedFile(mediaType, payload.ToArray()));
+                remainingBytes -= payload.Length;
             }
         }
 

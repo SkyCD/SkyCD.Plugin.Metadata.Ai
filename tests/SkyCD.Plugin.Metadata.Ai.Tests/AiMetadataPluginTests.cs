@@ -31,11 +31,11 @@ public sealed class AiMetadataPluginTests
         using var input = new MetadataGatheringInput
         {
             RequestedPropertyKeys = [KnownPropertyKeys.Description],
-            Artifacts =
-            [
-                new("image/png", new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
-                new("audio/wav", "RIFF0000WAVE"u8.ToArray())
-            ]
+            Artifacts = new Dictionary<string, IReadOnlyList<ReadOnlyMemory<byte>>>
+            {
+                ["image/png"] = [new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, new byte[] { 1, 2, 3 }],
+                ["audio/wav"] = ["RIFF0000WAVE"u8.ToArray()]
+            }
         };
         Assert.False(plugin.IsSupported(input));
         plugin.ApplySettings(new Dictionary<string, string?>
@@ -60,7 +60,8 @@ public sealed class AiMetadataPluginTests
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
         Assert.Contains("permitted content", service.Text);
         Assert.DoesNotContain("private metadata", service.Text);
-        Assert.Equal("image/png", Assert.Single(service.Files!).MediaType);
+        Assert.Equal(2, service.Files!.Length);
+        Assert.All(service.Files, file => Assert.Equal("image/png", file.MediaType));
     }
 
     [Fact]
