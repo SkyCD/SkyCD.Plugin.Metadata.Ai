@@ -28,8 +28,6 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
 
     public bool IsOptIn => true;
 
-    public IReadOnlyList<string> OutputPropertyKeys => [KnownPropertyKeys.Description];
-
     public void ApplySettings(IReadOnlyDictionary<string, string?> currentSettings) =>
         settings = DescriptionSettings.From(currentSettings);
 
