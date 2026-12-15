@@ -28,15 +28,7 @@ public sealed class AiMetadataPluginTests
     {
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
-        using var input = new MetadataGatheringInput
-        {
-            RequestedPropertyKeys = [KnownPropertyKeys.Description],
-            Artifacts = new Dictionary<string, IReadOnlyList<ReadOnlyMemory<byte>>>
-            {
-                ["image/png"] = [new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, new byte[] { 1, 2, 3 }],
-                ["audio/wav"] = ["RIFF0000WAVE"u8.ToArray()]
-            }
-        };
+        using var input = new MetadataGatheringInput();
         Assert.False(plugin.IsSupported(input));
         plugin.ApplySettings(new Dictionary<string, string?>
         {
@@ -51,7 +43,10 @@ public sealed class AiMetadataPluginTests
         var properties = new Dictionary<string, object>
         {
             ["Excerpt"] = "permitted content",
-            ["Album"] = "private metadata"
+            ["Album"] = "private metadata",
+            ["FileName"] = "sample.png",
+            [KnownPropertyKeys.Thumbnail] = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 },
+            [KnownPropertyKeys.CoverImage] = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 1 }
         };
 
         var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
@@ -71,13 +66,12 @@ public sealed class AiMetadataPluginTests
         using var stream = new MemoryStream("original content"u8.ToArray());
         using var input = new MetadataGatheringInput(path, stream)
         {
-            Path = path,
-            RequestedPropertyKeys = [KnownPropertyKeys.Description]
+            Path = path
         };
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id });
-        var properties = new Dictionary<string, object> { [KnownPropertyKeys.FullName] = path };
+        var properties = new Dictionary<string, object> { [KnownPropertyKeys.FullName] = path, ["FileName"] = "sample.txt" };
 
         var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
 
@@ -85,6 +79,26 @@ public sealed class AiMetadataPluginTests
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
         Assert.Contains("original content", service.Text);
         Assert.DoesNotContain(path, service.Text);
+    }
+
+    [Fact]
+    public async Task OriginalAudioUsesABoundedStreamRange()
+    {
+        const int maxBytes = 4 * 1024 * 1024;
+        using var stream = new MemoryStream(new byte[maxBytes + 1]);
+        using var input = new MetadataGatheringInput("sample.mp3", stream);
+        var service = new RecordingService();
+        var plugin = new AiMetadataPlugin(service);
+        plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id, ["audio"] = "true" });
+        var properties = new Dictionary<string, object> { ["FileName"] = "sample.mp3" };
+
+        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+
+        Assert.False(outcome.Skipped);
+        var attachment = Assert.Single(service.Files!);
+        Assert.Equal("audio/mpeg", attachment.MediaType);
+        Assert.Equal(maxBytes, attachment.Data.Length);
+        Assert.Equal(0, stream.Position);
     }
 
     private sealed class RecordingService : IArtifactIntelligentService, IArtificialIntelligenceService
@@ -99,7 +113,7 @@ public sealed class AiMetadataPluginTests
         public long ContextWindow => 0;
         public byte[] Icon => [];
         public string ProcessingLocation => "local-inference";
-        public IReadOnlyList<string> AttachmentMediaTypes => ["image/png"];
+        public IReadOnlyList<string> AttachmentMediaTypes => ["image/png", "audio/mpeg"];
         public string Text { get; private set; } = string.Empty;
         public AttachedFile[]? Files { get; private set; }
 

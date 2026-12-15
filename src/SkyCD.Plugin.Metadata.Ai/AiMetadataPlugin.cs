@@ -31,9 +31,7 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
     public void ApplySettings(IReadOnlyDictionary<string, string?> currentSettings) =>
         settings = DescriptionSettings.From(currentSettings);
 
-    public bool IsSupported(MetadataGatheringInput input) =>
-        input.RequestedPropertyKeys.Contains(KnownPropertyKeys.Description, StringComparer.OrdinalIgnoreCase) &&
-        FindService(settings) is not null;
+    public bool IsSupported(MetadataGatheringInput input) => FindService(settings) is not null;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
         CancellationToken cancellationToken)
@@ -47,7 +45,10 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
     {
         cancellationToken.ThrowIfCancellationRequested();
         var current = settings;
-        if (FindService(current) is not { } service)
+        if (target.Kind != MetadataTargetKind.Text || !properties.ContainsKey("FileName") ||
+            (properties.TryGetValue(KnownPropertyKeys.Description, out var descriptionValue) &&
+             descriptionValue is string existing && !string.IsNullOrWhiteSpace(existing)) ||
+            FindService(current) is not { } service)
             return MetadataGatheringResult.Skip(SourceId);
 
         var text = new List<DescriptionText>();
@@ -57,9 +58,13 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
         if (current.Filename && !string.IsNullOrWhiteSpace(fileName))
             AddText("filename", Path.GetFileName(fileName));
 
-        if (input.FileName is { } originalName)
+        var originalMediaType = input.FileName is { } nameOfOriginal
+            ? OriginalDescriptionInput.GetMediaType(nameOfOriginal) : null;
+        var isAudio = originalMediaType?.StartsWith("audio/", StringComparison.Ordinal) == true;
+        if (input.FileName is { } originalName &&
+            (!isAudio || (current.Audio && Supports(service, originalMediaType!))))
         {
-            var (originalText, attachment) = await OriginalDescriptionInput.ReadAsync(input.Stream, originalName,
+            var (originalText, attachment) = await OriginalDescriptionInput.ReadAsync(input, originalName,
                 DescriptionSettings.MaxArtifactBytes, cancellationToken).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(originalText))
                 AddText("content-text", originalText);
@@ -69,7 +74,7 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
                 throw new OriginalDescriptionInputException(originalName);
         }
 
-        var remainingBytes = input.FileName is null ? DescriptionSettings.MaxArtifactBytes : 0;
+        var remainingBytes = DescriptionSettings.MaxArtifactBytes - files.Sum(file => file.Data.Length);
         foreach (var (key, value) in properties)
         {
             var isContent = key.Contains("Excerpt", StringComparison.OrdinalIgnoreCase) ||
@@ -82,20 +87,17 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
             }
         }
 
-        foreach (var (mediaType, payloads) in input.Artifacts)
+        if (current.Images && remainingBytes > 0)
         {
-            if (!((current.Images && mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)) ||
-                  (current.Audio && mediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))) ||
-                !Supports(service, mediaType))
-                continue;
-
-            foreach (var payload in payloads)
+            foreach (var key in new[] { KnownPropertyKeys.Thumbnail, KnownPropertyKeys.CoverImage })
             {
-                if (payload.IsEmpty || payload.Length > remainingBytes)
-                    continue;
-
-                files.Add(new AttachedFile(mediaType, payload.ToArray()));
-                remainingBytes -= payload.Length;
+                if (properties.TryGetValue(key, out var value) && value is byte[] data &&
+                    data.Length > 0 && data.Length <= remainingBytes &&
+                    OriginalDescriptionInput.DetectThumbnailMediaType(data) is { } mediaType && Supports(service, mediaType))
+                {
+                    files.Add(new AttachedFile(mediaType, data));
+                    remainingBytes -= data.Length;
+                }
             }
         }
 
