@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Ai.Exceptions;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.Ai.Sources;
 
@@ -13,26 +12,26 @@ internal static class OriginalDescriptionInput
 {
     private static readonly UTF8Encoding StrictUtf8 = new(false, true);
 
-    internal static async Task<(string? Text, AttachedFile? Attachment)> ReadAsync(DescriptionOriginalFile original,
-        int maximumBytes, CancellationToken cancellationToken)
+    internal static async Task<(string? Text, AttachedFile? Attachment)> ReadAsync(Stream stream,
+        string fileName, int maximumBytes, CancellationToken cancellationToken)
     {
-        if (original.Length <= 0 || original.Length > maximumBytes)
-            throw new OriginalDescriptionInputException(original.Name);
-
-        var file = new FileInfo(original.FullPath);
-        if (!Matches(file, original))
-            throw new OriginalDescriptionInputException(original.Name);
-
-        var bytes = new byte[(int)original.Length];
-        await using (var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.Read))
+        using var buffer = new MemoryStream();
+        var chunk = new byte[8192];
+        while (buffer.Length <= maximumBytes)
         {
-            await stream.ReadExactlyAsync(bytes, cancellationToken).ConfigureAwait(false);
-            file.Refresh();
-            if (stream.Length != original.Length || !Matches(file, original))
-                throw new OriginalDescriptionInputException(original.Name);
+            var count = await stream.ReadAsync(
+                chunk.AsMemory(0, Math.Min(chunk.Length, maximumBytes + 1 - (int)buffer.Length)),
+                cancellationToken).ConfigureAwait(false);
+            if (count == 0)
+                break;
+            buffer.Write(chunk, 0, count);
         }
 
-        var mediaType = Path.GetExtension(original.Name).ToLowerInvariant() switch
+        if (buffer.Length == 0 || buffer.Length > maximumBytes)
+            throw new OriginalDescriptionInputException(fileName);
+
+        var bytes = buffer.ToArray();
+        var mediaType = Path.GetExtension(fileName).ToLowerInvariant() switch
         {
             ".jpg" or ".jpeg" => "image/jpeg",
             ".png" => "image/png",
@@ -45,7 +44,7 @@ internal static class OriginalDescriptionInput
             _ => null
         };
         if (mediaType is not null)
-            return (null, new AttachedFile(mediaType, bytes, original.Name));
+            return (null, new AttachedFile(mediaType, bytes, fileName));
 
         try
         {
@@ -53,12 +52,9 @@ internal static class OriginalDescriptionInput
         }
         catch (DecoderFallbackException)
         {
-            throw new OriginalDescriptionInputException(original.Name);
+            throw new OriginalDescriptionInputException(fileName);
         }
     }
-
-    private static bool Matches(FileInfo file, DescriptionOriginalFile original) =>
-        file.Exists && file.Length == original.Length && file.LastWriteTimeUtc == original.LastWriteTimeUtc;
 
     private static string? DecodeText(ReadOnlySpan<byte> bytes)
     {
