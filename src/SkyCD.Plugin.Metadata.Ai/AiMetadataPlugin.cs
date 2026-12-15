@@ -59,7 +59,19 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
         if (current.Filename && !string.IsNullOrWhiteSpace(fileName))
             AddText("filename", Path.GetFileName(fileName));
 
-        var remainingBytes = DescriptionSettings.MaxArtifactBytes;
+        if (input.FileName is { } originalName)
+        {
+            var (originalText, attachment) = await OriginalDescriptionInput.ReadAsync(input.Stream, originalName,
+                DescriptionSettings.MaxArtifactBytes, cancellationToken).ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(originalText))
+                AddText("content-text", originalText);
+            else if (attachment is not null && Supports(service, attachment.MediaType))
+                files.Add(attachment);
+            else
+                throw new OriginalDescriptionInputException(originalName);
+        }
+
+        var remainingBytes = input.FileName is null ? DescriptionSettings.MaxArtifactBytes : 0;
         foreach (var (key, value) in properties)
         {
             var isContent = key.Contains("Excerpt", StringComparison.OrdinalIgnoreCase) ||
@@ -82,21 +94,6 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
                 files.Add(new AttachedFile(artifact.ContentType, artifact.Data.ToArray()));
                 remainingBytes -= artifact.Data.Length;
             }
-        }
-
-        if (input.FileName is { } originalName)
-        {
-            var (originalText, attachment) = await OriginalDescriptionInput.ReadAsync(input.Stream, originalName,
-                DescriptionSettings.MaxArtifactBytes, cancellationToken).ConfigureAwait(false);
-            if (!string.IsNullOrWhiteSpace(originalText))
-                AddText("content-text", originalText);
-            else if (attachment is not null && Supports(service, attachment.MediaType))
-            {
-                files.Clear();
-                files.Add(attachment);
-            }
-            else
-                throw new OriginalDescriptionInputException(originalName);
         }
 
         var contentBased = files.Count > 0 || text.Any(part => part.Source == "content-text");

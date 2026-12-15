@@ -17,7 +17,7 @@ internal sealed record DescriptionSettings(string? ServiceId, string Language, s
         Audio: ReadFlag(settings, "audio"));
 
     internal const int MaxArtifactBytes = 4 * 1024 * 1024;
-    internal const int MaxTextCharacters = 16_000;
+    internal const int MaxTextCharacters = 12_000;
 
     private static bool ReadFlag(IReadOnlyDictionary<string, string?> settings, string key, bool fallback = false) =>
         bool.TryParse(settings.GetValueOrDefault(key), out var value) ? value : fallback;
