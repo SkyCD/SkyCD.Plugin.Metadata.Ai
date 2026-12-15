@@ -16,14 +16,13 @@ public sealed partial class AiMetadataPlugin : IPluginConfigurationCapability
     private const string ConfigurationId = "ai-media-descriptions";
     private static readonly EmbeddedTranslationCatalog Catalog = new(typeof(AiMetadataPlugin).Assembly,
         "SkyCD.Plugin.Metadata.Ai.Translations.");
-    private readonly ITranslationProvider? translations;
+    private readonly ITranslationService? translations;
 
-    public AiMetadataPlugin(IArtifactIntelligentService services, ITranslationProvider? translations = null,
-        ITranslationRegistry? registry = null)
+    public AiMetadataPlugin(IArtifactIntelligentService services, ITranslationService? translations = null)
     {
         this.services = services ?? throw new ArgumentNullException(nameof(services));
         this.translations = translations;
-        registry?.RegisterCatalog(Catalog);
+        translations?.RegisterCatalog(Catalog);
     }
 
     private string Translate(string key) =>
