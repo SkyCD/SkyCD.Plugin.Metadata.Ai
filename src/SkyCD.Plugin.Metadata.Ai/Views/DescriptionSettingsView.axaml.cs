@@ -22,11 +22,11 @@ public sealed partial class DescriptionSettingsView : UserControl
         Service.SelectedItem = choices.FirstOrDefault(choice => choice.Id == settings.ServiceId) ?? choices[0];
         Language.Text = settings.Language;
         Prompt.Text = settings.Prompt;
-        FileName.IsChecked = settings.Context.Filename;
-        Metadata.IsChecked = settings.Context.Metadata;
-        ContentText.IsChecked = settings.Context.Text;
-        Images.IsChecked = settings.Context.Images;
-        Audio.IsChecked = settings.Context.Audio;
+        FileName.IsChecked = settings.Filename;
+        Metadata.IsChecked = settings.Metadata;
+        ContentText.IsChecked = settings.Text;
+        Images.IsChecked = settings.Images;
+        Audio.IsChecked = settings.Audio;
         MetadataOnly.IsChecked = settings.AllowMetadataOnly;
 
         ServiceLabel.Text = translate("window.options.service");
