@@ -8,6 +8,7 @@ using SkyCD.SDK.Attributes;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Ai.Tests;
 
@@ -82,9 +83,10 @@ public sealed class AiMetadataPluginTests
         }
     }
 
-    private sealed class RecordingService : IArtifactIntelligentServicesProvider, IArtificialIntelligenceService
+    private sealed class RecordingService : IArtifactIntelligentService, IArtificialIntelligenceService
     {
-        public IReadOnlyList<IArtificialIntelligenceService> AvailableAIServiceProviders => [this];
+        public IReadOnlyDictionary<string, IArtificialIntelligenceService> AvailableServices =>
+            new Dictionary<string, IArtificialIntelligenceService> { [Id] = this };
         public string Id => "test/model";
         public string Name => "Test service";
         public string Model => "test";
@@ -96,6 +98,13 @@ public sealed class AiMetadataPluginTests
         public IReadOnlyList<string> AttachmentMediaTypes => ["image/png"];
         public string Text { get; private set; } = string.Empty;
         public AttachedFile[]? Files { get; private set; }
+
+        public Task<AIResponse> AskAsync(string aiServiceId, string text, string? instructions = null,
+            AttachedFile[]? files = null, CancellationToken cancellationToken = default)
+        {
+            Assert.Equal(Id, aiServiceId);
+            return AskAsync(text, instructions, files, cancellationToken);
+        }
 
         public Task<AIResponse> AskAsync(string text, string? instructions = null, AttachedFile[]? files = null,
             CancellationToken cancellationToken = default)
