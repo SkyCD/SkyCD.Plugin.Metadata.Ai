@@ -7,8 +7,8 @@
 # AI Media Descriptions
 
 This plugin writes a short description for each item in your SkyCD catalog using an AI
-service you choose. It can read only what you allow — the file name, metadata, extracted
-text, or cached images and audio — and never shares anything you did not permit. The
+service you choose. It can read only what you allow (the file name, metadata, extracted
+text, or cached images and audio), and never shares anything you did not permit. The
 generated text is saved to the item's Description field, so you get a readable summary of
 every file without opening it.
 
@@ -32,12 +32,12 @@ every file without opening it.
 
 ## Quick start
 
-1. Configure an AI service in SkyCD first — the ACP AI Provider or the OpenAI-Compatible AI
+1. Configure an AI service in SkyCD first, either the ACP AI Provider or the OpenAI-Compatible AI
    Provider. The plugin sends everything through the service you set up there.
 2. Open **Options → Plugins → AI Media Descriptions** and select your service from the
    **AI service** list. Each service shows its processing location so you know where your
    prompts go.
-3. Tick the information the service may receive — at minimum **File name**, which is enabled
+3. Tick the information the service may receive: at minimum **File name**, which is enabled
    by default. Leave **Allow descriptions based on file name or metadata alone** off if you
    want the AI to see actual content only.
 4. Choose an **Output language** and, if you like, adjust the **Description instructions**.
@@ -47,7 +47,7 @@ every file without opening it.
 
 If no AI service is selected (or the selected service is unavailable), the plugin stays
 inactive: catalog entries are simply skipped and nothing is sent anywhere. The plugin itself
-never contacts a service directly — credentials and connectivity are handled by the AI
+never contacts a service directly. Credentials and connectivity are handled by the AI
 provider you configured in SkyCD.
 
 ## Configuration
