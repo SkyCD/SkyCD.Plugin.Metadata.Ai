@@ -77,5 +77,3 @@ Files sent to the service are capped at 4 MiB per item and 12,000 characters of 
   restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.Plugin.Metadata.Ai.slnx -c Release` and
   `dotnet test SkyCD.Plugin.Metadata.Ai.slnx -c Release --no-build`.
-
-This plugin is licensed under the BSD 2-Clause License (see [LICENSE](LICENSE)).
