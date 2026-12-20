@@ -49,7 +49,7 @@ public sealed class AiMetadataPluginTests
             [KnownPropertyKeys.CoverImage] = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 1 }
         };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
@@ -73,7 +73,7 @@ public sealed class AiMetadataPluginTests
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id });
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.FullName] = path, ["FileName"] = "sample.txt" };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
@@ -92,7 +92,7 @@ public sealed class AiMetadataPluginTests
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id, ["audio"] = "true" });
         var properties = new Dictionary<string, object> { ["FileName"] = "sample.mp3" };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         var attachment = Assert.Single(service.Files!);
