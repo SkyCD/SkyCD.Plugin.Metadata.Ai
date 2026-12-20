@@ -10,6 +10,7 @@ using SkyCD.Plugin.Metadata.Ai.Exceptions;
 using SkyCD.Plugin.Metadata.Ai.Models;
 using SkyCD.Plugin.Metadata.Ai.Sources;
 using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Properties;
@@ -17,7 +18,7 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.Ai;
 
-public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSettingsConsumer
+public sealed partial class AiMetadataPlugin : IMetadataGatherer, IDisposable
 {
     private volatile DescriptionSettings settings = DescriptionSettings.From(new Dictionary<string, string?>());
     private readonly IArtifactIntelligentService services;
@@ -133,7 +134,7 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IPluginSetting
         key.Equals("FileName", StringComparison.OrdinalIgnoreCase) ||
         key.Equals(KnownPropertyKeys.Name, StringComparison.OrdinalIgnoreCase) ||
         key.Equals(KnownPropertyKeys.FullName, StringComparison.OrdinalIgnoreCase) ||
-        key.Equals(KnownPropertyKeys.ItemLocation, StringComparison.OrdinalIgnoreCase) ||
+        key.Equals("skycd.item_location", StringComparison.OrdinalIgnoreCase) ||
         key.Equals(KnownPropertyKeys.RealDirectoryFullName, StringComparison.OrdinalIgnoreCase) ||
         key.Equals(KnownPropertyKeys.RealDirectoryName, StringComparison.OrdinalIgnoreCase) ||
         key.Equals(KnownPropertyKeys.Description, StringComparison.OrdinalIgnoreCase);
