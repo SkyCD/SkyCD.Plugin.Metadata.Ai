@@ -28,7 +28,7 @@ public sealed class AiMetadataPluginTests
     {
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
-        using var input = new MetadataGatheringInput { Query = "sample" };
+        using var input = new MetadataGatheringInput();
         Assert.False(plugin.IsSupported(input));
         plugin.ApplySettings(new Dictionary<string, string?>
         {
@@ -66,7 +66,6 @@ public sealed class AiMetadataPluginTests
         using var stream = new MemoryStream("original content"u8.ToArray());
         using var input = new MetadataGatheringInput(path, stream)
         {
-            Query = "sample",
             Path = path
         };
         var service = new RecordingService();
@@ -87,7 +86,7 @@ public sealed class AiMetadataPluginTests
     {
         const int maxBytes = 4 * 1024 * 1024;
         using var stream = new MemoryStream(new byte[maxBytes + 1]);
-        using var input = new MetadataGatheringInput("sample.mp3", stream) { Query = "sample" };
+        using var input = new MetadataGatheringInput("sample.mp3", stream);
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id, ["audio"] = "true" });

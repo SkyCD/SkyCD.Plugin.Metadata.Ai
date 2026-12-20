@@ -39,7 +39,7 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IDisposable
     {
         cancellationToken.ThrowIfCancellationRequested();
         var current = settings;
-        if (input.Query is null || !properties.ContainsKey("FileName") ||
+        if (!properties.ContainsKey("FileName") ||
             (properties.TryGetValue(KnownPropertyKeys.Description, out var descriptionValue) &&
              descriptionValue is string existing && !string.IsNullOrWhiteSpace(existing)) ||
             FindService(current) is not { } service)
