@@ -34,19 +34,12 @@ public sealed partial class AiMetadataPlugin : IMetadataGatherer, IDisposable
 
     public bool IsSupported(MetadataGatheringInput input) => FindService(settings) is not null;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
         CancellationToken cancellationToken)
-    {
-        using var input = new MetadataGatheringInput();
-        return await GatherAsync(target, properties, input, cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        MetadataGatheringInput input, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var current = settings;
-        if (target.Kind != MetadataTargetKind.Text || !properties.ContainsKey("FileName") ||
+        if (input.Query is null || !properties.ContainsKey("FileName") ||
             (properties.TryGetValue(KnownPropertyKeys.Description, out var descriptionValue) &&
              descriptionValue is string existing && !string.IsNullOrWhiteSpace(existing)) ||
             FindService(current) is not { } service)

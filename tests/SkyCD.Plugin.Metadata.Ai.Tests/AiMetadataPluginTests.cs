@@ -28,7 +28,7 @@ public sealed class AiMetadataPluginTests
     {
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
-        using var input = new MetadataGatheringInput();
+        using var input = new MetadataGatheringInput { Query = "sample" };
         Assert.False(plugin.IsSupported(input));
         plugin.ApplySettings(new Dictionary<string, string?>
         {
@@ -49,7 +49,7 @@ public sealed class AiMetadataPluginTests
             [KnownPropertyKeys.CoverImage] = new byte[] { 137, 80, 78, 71, 13, 10, 26, 10, 1 }
         };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
@@ -66,6 +66,7 @@ public sealed class AiMetadataPluginTests
         using var stream = new MemoryStream("original content"u8.ToArray());
         using var input = new MetadataGatheringInput(path, stream)
         {
+            Query = "sample",
             Path = path
         };
         var service = new RecordingService();
@@ -73,7 +74,7 @@ public sealed class AiMetadataPluginTests
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id });
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.FullName] = path, ["FileName"] = "sample.txt" };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         Assert.Equal("A test description", properties[KnownPropertyKeys.Description]);
@@ -86,13 +87,13 @@ public sealed class AiMetadataPluginTests
     {
         const int maxBytes = 4 * 1024 * 1024;
         using var stream = new MemoryStream(new byte[maxBytes + 1]);
-        using var input = new MetadataGatheringInput("sample.mp3", stream);
+        using var input = new MetadataGatheringInput("sample.mp3", stream) { Query = "sample" };
         var service = new RecordingService();
         var plugin = new AiMetadataPlugin(service);
         plugin.ApplySettings(new Dictionary<string, string?> { ["service"] = service.Id, ["audio"] = "true" });
         var properties = new Dictionary<string, object> { ["FileName"] = "sample.mp3" };
 
-        var outcome = await plugin.GatherAsync(MetadataTarget.Text("sample"), properties, input, CancellationToken.None);
+        var outcome = await plugin.GatherAsync(input, properties, CancellationToken.None);
 
         Assert.False(outcome.Skipped);
         var attachment = Assert.Single(service.Files!);
