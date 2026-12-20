@@ -1,12 +1,30 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
+using SkyCD.SDK.Models;
 
 namespace SkyCD.Plugin.Metadata.Ai.Models;
 
-internal sealed record DescriptionSettings(string? ServiceId, string Language, string Prompt,
-    bool AllowMetadataOnly, bool Filename, bool Metadata, bool Text, bool Images, bool Audio)
+internal sealed record DescriptionSettings([property: JsonPropertyName("service")] string? ServiceId, string Language, string Prompt,
+    [property: JsonPropertyName("allow-metadata-only")] bool AllowMetadataOnly, bool Filename, bool Metadata, bool Text, bool Images, bool Audio) : IModel<string>
 {
+    public DescriptionSettings() : this(null, "English", "Write a concise, factual description of the catalog entry.", false, true, false, false, false, false) { }
+    public string Id => "settings";
+
+    internal IReadOnlyDictionary<string, string?> ToDictionary() => new Dictionary<string, string?>
+    {
+        ["service"] = ServiceId,
+        ["language"] = Language,
+        ["prompt"] = Prompt,
+        ["allow-metadata-only"] = AllowMetadataOnly.ToString(),
+        ["filename"] = Filename.ToString(),
+        ["metadata"] = Metadata.ToString(),
+        ["text"] = Text.ToString(),
+        ["images"] = Images.ToString(),
+        ["audio"] = Audio.ToString()
+    };
+
     internal static DescriptionSettings From(IReadOnlyDictionary<string, string?> settings) => new(
-        settings.GetValueOrDefault("service"),
+        string.IsNullOrWhiteSpace(settings.GetValueOrDefault("service")) ? null : settings.GetValueOrDefault("service"),
         ReadText(settings, "language", "English"),
         ReadText(settings, "prompt", "Write a concise, factual description of the catalog entry."),
         ReadFlag(settings, "allow-metadata-only"),
