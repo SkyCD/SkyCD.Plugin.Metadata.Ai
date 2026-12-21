@@ -4,8 +4,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Ai.Exceptions;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.ArtificialIntelligence.Models;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.Ai.Sources;
 

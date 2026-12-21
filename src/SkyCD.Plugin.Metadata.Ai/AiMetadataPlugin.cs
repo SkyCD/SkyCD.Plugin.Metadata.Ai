@@ -9,16 +9,15 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Ai.Exceptions;
 using SkyCD.Plugin.Metadata.Ai.Models;
 using SkyCD.Plugin.Metadata.Ai.Sources;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence.Exceptions;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Properties;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.ArtificialIntelligence;
+using SkyCD.SDK.ArtificialIntelligence.Models;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Database.Catalog.Properties;
 
 namespace SkyCD.Plugin.Metadata.Ai;
 
-public sealed partial class AiMetadataPlugin : IMetadataGatherer, IDisposable
+public sealed partial class AiMetadataPlugin : IMetadataGathererCapability, IDisposable
 {
     private volatile DescriptionSettings settings = DescriptionSettings.From(new Dictionary<string, string?>());
     private readonly IArtifactIntelligentService services;

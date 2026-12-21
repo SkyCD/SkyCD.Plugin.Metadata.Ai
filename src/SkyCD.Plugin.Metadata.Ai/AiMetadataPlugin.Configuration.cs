@@ -4,11 +4,12 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.Ai.Views;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
+using SkyCD.SDK.UI.Configuration;
+
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.ArtificialIntelligence;
+using SkyCD.SDK.Database.PluginData;
+using SkyCD.SDK.UI;
 using SkyCD.Plugin.Metadata.Ai.Models;
 
 namespace SkyCD.Plugin.Metadata.Ai;
