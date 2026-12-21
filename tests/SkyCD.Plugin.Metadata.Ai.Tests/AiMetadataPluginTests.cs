@@ -5,11 +5,11 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Attributes;
-using SkyCD.SDK.Capabilities.ArtificialIntelligence;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.ArtificialIntelligence;
+using SkyCD.SDK.ArtificialIntelligence.Models;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Xunit;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 
 namespace SkyCD.Plugin.Metadata.Ai.Tests;
 
